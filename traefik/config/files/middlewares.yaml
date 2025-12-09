@@ -16,3 +16,8 @@ http:
         stsSeconds: 31536000
         stsIncludeSubdomains: true
         stsPreload: true
+
+    proxmox-redirect:
+      redirectScheme:
+        scheme: https
+        permanent: true
