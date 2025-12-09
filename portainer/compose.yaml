@@ -1,0 +1,35 @@
+services:
+  portainer:
+    container_name: portainer
+    image: portainer/portainer-ce:lts
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    ports:
+      - 9443:9443
+      - 8000:8000  # Remove if you do not intend to use Edge Agents
+    networks:
+      - traefik
+    labels:
+    - traefik.enable=true
+    - traefik.docker.network=traefik
+     # http
+    - traefik.http.services.portainer.loadbalancer.server.port=9000
+    - traefik.http.routers.portainer-http.rule=Host(`portainer.home.dodoria.ovh`)
+    - traefik.http.routers.portainer-http.entrypoints=web
+    - traefik.http.routers.portainer-http.service=portainer
+    # https
+    - traefik.http.routers.portainer-https.rule=Host(`portainer.home.dodoria.ovh`)
+    - traefik.http.routers.portainer-https.entrypoints=websecure
+    - traefik.http.routers.portainer-https.tls=true
+    - traefik.http.routers.portainer-https.tls.certresolver=cloudflare
+    - traefik.http.routers.portainer-https.service=portainer
+
+volumes:
+  portainer_data:
+    name: portainer_data
+
+networks:
+  traefik:
+    external: true
